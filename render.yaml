@@ -1,0 +1,18 @@
+# Render Blueprint — Student Performance Prediction System
+#
+# Frontend build output is committed at student-performance-system/backend/static,
+# so the build step only needs Python (no Node toolchain on Render).
+services:
+  - type: web
+    name: student-performance-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r student-performance-system/backend/requirements.txt
+    startCommand: gunicorn --chdir student-performance-system/backend --bind 0.0.0.0:$PORT --workers 1 --timeout 120 app:app
+    healthCheckPath: /api/health
+    envVars:
+      # Session signing key. Free services have an ephemeral filesystem, so
+      # without this the cookie key is regenerated on every restart and users
+      # are signed out. Generate one with: python -c "import secrets;print(secrets.token_hex(32))"
+      - key: SECRET_KEY
+        sync: false
